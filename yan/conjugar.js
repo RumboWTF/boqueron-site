@@ -130,7 +130,10 @@ function pickQuestion(){
       const idxs = [0,1,2,3,4,5].filter(i => forms[i] && forms[i].trim());
       if (!idxs.length) continue;
       const pi = idxs[Math.floor(Math.random()*idxs.length)];
-      return {v, tense:t, kind:'six', personLabel:SIX[pi].label, answer:forms[pi]};
+      const q = {v, tense:t, kind:'six', personLabel:SIX[pi].label, answer:forms[pi], alts:[]};
+      if (t.key==='subj_imperfecto_ra'){ const se=v.tenses['subj_imperfecto_se']; if (se && se[pi] && se[pi].trim()) q.alts.push(se[pi]); }
+      q.sol = q.alts.length ? q.answer+' / '+q.alts.join(' / ') : q.answer;
+      return q;
     } else {
       const m = v.tenses[t.key] || {};
       const keys = IMPER.map(x=>x.k).filter(k => m[k] && m[k].trim());
@@ -145,9 +148,10 @@ function pickQuestion(){
 function norm(s){ return (s||'').trim().toLowerCase().replace(/\s+/g,' '); }
 function stripAccents(s){ return s.replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u').replace(/ü/g,'u'); }
 function check(input){
-  const a = norm(input), b = norm(cur.answer);
-  if (a===b) return {ok:true};
-  if (stripAccents(a)===stripAccents(b)) return {ok:false, accent:true};
+  const a = norm(input);
+  const targets = [cur.answer].concat(cur.alts||[]).map(norm);
+  if (targets.indexOf(a) !== -1) return {ok:true};
+  if (targets.some(t => stripAccents(t)===stripAccents(a))) return {ok:false, accent:true};
   return {ok:false, accent:false};
 }
 
@@ -217,11 +221,11 @@ function submit(){
   let html='';
   if (res.ok){
     html = `<div class="flag good"><span class="ic">✓</span>correcto</div>`
-         + `<div class="sol good">${cur.answer}</div>`;
+         + `<div class="sol good">${cur.sol||cur.answer}</div>`;
   } else {
     html = `<div class="flag bad"><span class="ic">✗</span>${res.accent?'casi — la tilde':'no es correcto'}</div>`;
     if (your) html += `<div class="you">tu respuesta: <s>${escapeHtml(your)}</s></div>`;
-    html += `<div class="sol bad">${cur.answer}</div>`;
+    html += `<div class="sol bad">${cur.sol||cur.answer}</div>`;
   }
   el.fb.innerHTML = html;
   // history
