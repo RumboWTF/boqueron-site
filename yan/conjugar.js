@@ -9,6 +9,7 @@ const TENSES = [
   {key:'condicional', label:'Condicional', desc:'hipótesis, cortesía o futuro del pasado', type:'six'},
   {key:'subj_presente', label:'Presente de subjuntivo', desc:'deseo, duda o emoción; presente o futuro', type:'six'},
   {key:'subj_imperfecto_ra', label:'Imperfecto de subjuntivo', desc:'subjuntivo en pasado; hipótesis y condiciones irreales', type:'six'},
+  {key:'subj_perfecto', label:'Pretérito perfecto de subjuntivo', desc:'subjuntivo para una acción ya completada', type:'six'},
   {key:'imperativo_afirm', label:'Imperativo afirmativo', desc:'órdenes y peticiones', type:'imper'},
   {key:'imperativo_neg', label:'Imperativo negativo', desc:'prohibiciones y órdenes negativas', type:'imper'},
   {key:'perfecto', label:'Pretérito perfecto', desc:'pasado reciente, aún relevante en el presente', type:'six'},
@@ -85,7 +86,7 @@ const el = {
     host.style.color = '#B5543A'; host.style.fontSize = '16px';
     return;
   }
-  fetch('conjugations.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{
+  fetch('conjugations.json?v=2').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{
     VERBS = d.verbs || d;
     if (!VERBS.length) throw new Error('conjugations.json vacío');
     buildSettings();
@@ -262,7 +263,7 @@ const TLABEL = {
   presente:'pres.', preterito:'pret.', imperfecto:'imperf.', futuro:'fut.', condicional:'cond.',
   subj_presente:'subj pres.', subj_imperfecto_ra:'subj imperf.', imperativo_afirm:'imper. +',
   imperativo_neg:'imper. −', perfecto:'perf.', pluscuamperfecto:'plusc.', cond_compuesto:'cond. comp.',
-  subj_pluscuam:'subj plusc.'
+  subj_pluscuam:'subj plusc.', subj_perfecto:'subj perf.'
 };
 function personShort(p){
   if (p === 'él / ella / usted') return 'él/ud.';
